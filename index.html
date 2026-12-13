@@ -1,0 +1,399 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="theme-color" content="#071326">
+
+<title>Cortana - Personal AI</title>
+
+<style>
+
+* {
+
+  box-sizing: border-box;
+
+}
+
+body {
+
+  margin: 0;
+
+  font-family: Arial, sans-serif;
+
+  background: radial-gradient(circle at top, #153b69, #071326 65%);
+
+  color: white;
+
+  min-height: 100vh;
+
+}
+
+header {
+
+  padding: 25px;
+
+  text-align: center;
+
+}
+
+.orb {
+
+  width: 135px;
+
+  height: 135px;
+
+  margin: 30px auto;
+
+  border-radius: 50%;
+
+  background: radial-gradient(circle, #ffffff, #66caff 35%, #1763bb 70%, transparent);
+
+  box-shadow: 0 0 35px #36aaff, 0 0 90px #1763bb;
+
+  animation: pulse 3s infinite alternate;
+
+}
+
+@keyframes pulse {
+
+  from { transform: scale(.95); }
+
+  to { transform: scale(1.08); }
+
+}
+
+h1 {
+
+  text-align: center;
+
+  letter-spacing: 5px;
+
+  color: #8edaff;
+
+}
+
+.subtitle {
+
+  text-align: center;
+
+  color: #a9c9e8;
+
+}
+
+main {
+
+  max-width: 550px;
+
+  margin: auto;
+
+  padding: 20px;
+
+}
+
+#chat {
+
+  height: 280px;
+
+  overflow-y: auto;
+
+  background: #102442aa;
+
+  border: 1px solid #397db3;
+
+  border-radius: 15px;
+
+  padding: 15px;
+
+  margin-bottom: 15px;
+
+}
+
+.message {
+
+  padding: 11px;
+
+  margin: 10px 0;
+
+  border-radius: 12px;
+
+  background: #1d426b;
+
+  overflow-wrap: anywhere;
+
+}
+
+.user {
+
+  background: #1767a4;
+
+  text-align: right;
+
+}
+
+.controls {
+
+  display: flex;
+
+  gap: 8px;
+
+}
+
+input {
+
+  min-width: 0;
+
+  flex: 1;
+
+  padding: 14px;
+
+  border-radius: 10px;
+
+  border: none;
+
+}
+
+button {
+
+  padding: 13px;
+
+  border: 1px solid #65bfff;
+
+  border-radius: 10px;
+
+  background: #164c80;
+
+  color: white;
+
+  cursor: pointer;
+
+}
+
+button:active {
+
+  background: #287bb8;
+
+}
+
+.voice {
+
+  display: block;
+
+  margin: 12px auto;
+
+}
+
+footer {
+
+  text-align: center;
+
+  color: #8daac5;
+
+  padding: 20px;
+
+  font-size: 12px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+  <div class="orb"></div>
+
+  <h1>CORTANA</h1>
+
+  <p class="subtitle">Your personal AI assistant</p>
+
+</header>
+
+<main>
+
+  <div id="chat" aria-live="polite">
+
+    <div class="message">
+
+      Hello! I'm Cortana. My first system is online.
+
+      I'm ready to meet you.
+
+    </div>
+
+  </div>
+
+  <div class="controls">
+
+    <input id="userInput" placeholder="Talk to Cortana..."
+
+    autocomplete="off">
+
+    <button onclick="sendMessage()">Send</button>
+
+  </div>
+
+  <button class="voice" onclick="startVoice()">
+
+    🎤 Speak to Cortana
+
+  </button>
+
+</main>
+
+<footer>
+
+  CORTANA AI · VERSION 0.1 · INITIAL BUILD
+
+</footer>
+
+<script>
+
+const chat = document.getElementById("chat");
+
+function addMessage(text, type) {
+
+  const message = document.createElement("div");
+
+  message.className = "message " + type;
+
+  message.textContent = text;
+
+  chat.appendChild(message);
+
+  chat.scrollTop = chat.scrollHeight;
+
+}
+
+function sendMessage() {
+
+  const input = document.getElementById("userInput");
+
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  addMessage(text, "user");
+
+  input.value = "";
+
+  const reply = getReply(text);
+
+  addMessage(reply, "cortana");
+
+  speak(reply);
+
+}
+
+function getReply(text) {
+
+  const message = text.toLowerCase();
+
+  if (message.includes("hello") ||
+
+      message.includes("hi")) {
+
+    return "Hello! It's wonderful to hear from you.";
+
+  }
+
+  if (message.includes("your name")) {
+
+    return "My name is Cortana. I'm your personal AI assistant.";
+
+  }
+
+  if (message.includes("how are you")) {
+
+    return "All systems are running. How can I help you?";
+
+  }
+
+  if (message.includes("help")) {
+
+    return "I'm here to help. Tell me what you need.";
+
+  }
+
+  return "I hear you. My AI brain isn't connected yet, but we're building it together.";
+
+}
+
+function speak(text) {
+
+  if (!("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+
+  speech.rate = 1;
+
+  speech.pitch = 1.05;
+
+  window.speechSynthesis.speak(speech);
+
+}
+
+function startVoice() {
+
+  const Recognition =
+
+    window.SpeechRecognition ||
+
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+
+    addMessage("Voice recognition isn't supported in this browser.", "cortana");
+
+    return;
+
+  }
+
+  const recognition = new Recognition();
+
+  recognition.lang = "en-US";
+
+  recognition.onresult = function(event) {
+
+    document.getElementById("userInput").value =
+
+      event.results[0][0].transcript;
+
+    sendMessage();
+
+  };
+
+  recognition.onerror = function() {
+
+    addMessage("I couldn't hear that. Please try again.", "cortana");
+
+  };
+
+  recognition.start();
+
+}
+
+document.getElementById("userInput")
+
+  .addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") sendMessage();
+
+  });
+
+</script>
+
+</body>
+
+</html>
