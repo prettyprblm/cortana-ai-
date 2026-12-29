@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cortana-backend",
-  "main": "src/index.js",
+  "main": "sec/index.js",
   "compatibility_date": "2026-12-13",
   "workers_dev": true,
   "keep_vars": true
