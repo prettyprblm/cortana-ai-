@@ -328,26 +328,7 @@ async function getReply(text) {
   return result.reply;
 }
 
-  if (message.includes("your name")) {
-
-    return "My name is Cortana. I'm your personal AI assistant.";
-
-  }
-
-  if (message.includes("how are you")) {
-
-    return "All systems are running. How can I help you?";
-
-  }
-
-  if (message.includes("help")) {
-
-    return "I'm here to help. Tell me what you need.";
-
-  }
-
-  return "I hear you. My AI brain isn't connected yet, but we're building it p
-
+  
 function speak(text) {
 
   if (!("speechSynthesis" in window)) return;
