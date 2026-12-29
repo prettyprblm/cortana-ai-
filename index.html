@@ -259,7 +259,9 @@ footer {
 <script>
 
 const chat = document.getElementById("chat");
+const API_URL = "https://cortana-backend.prettyprblm05.workers.dev";
 
+let conversation = [];
 function addMessage(text, type) {
 
   const message = document.createElement("div");
@@ -274,37 +276,57 @@ function addMessage(text, type) {
 
 }
 
-function sendMessage() {
-
+async function sendMessage() {
   const input = document.getElementById("userInput");
-
   const text = input.value.trim();
 
   if (!text) return;
 
   addMessage(text, "user");
-
   input.value = "";
 
-  const reply = getReply(text);
-
-  addMessage(reply, "cortana");
-
-  speak(reply);
-
+  try {
+    const reply = await getReply(text);
+    addMessage(reply, "cortana");
+    speak(reply);
+  } catch (error) {
+    addMessage("I'm having trouble connecting: " + error.message, "cortana");
+  }
 }
 
-function getReply(text) {
+async function getReply(text) {
+  conversation.push({
+    role: "user",
+    content: text
+  });
 
-  const message = text.toLowerCase();
+  const response = await fetch(API_URL + "/chat", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      messages: conversation.slice(-12)
+    })
+  });
 
-  if (message.includes("hello") ||
+  const result = await response.json();
 
-      message.includes("hi")) {
-
-    return "Hello! It's wonderful to hear from you.";
-
+  if (!response.ok) {
+    throw new Error(result.error || "AI connection failed.");
   }
+
+  if (!result.reply) {
+    throw new Error("Cortana returned an empty response.");
+  }
+
+  conversation.push({
+    role: "assistant",
+    content: result.reply
+  });
+
+  return result.reply;
+}
 
   if (message.includes("your name")) {
 
@@ -324,9 +346,7 @@ function getReply(text) {
 
   }
 
-  return "I hear you. My AI brain isn't connected yet, but we're building it together.";
-
-}
+  return "I hear you. My AI brain isn't connected yet, but we're building it p
 
 function speak(text) {
 
